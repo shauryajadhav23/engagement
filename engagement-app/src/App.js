@@ -100,6 +100,40 @@ function App() {
       const session = course.getSession(sessionId);
       if (session) {
         session.addStudentData(studentData);
+        
+        // Also update the student's session records for analytics
+        if (studentData.studentId) {
+          const student = course.getStudent(studentData.studentId);
+          if (student) {
+            // Check if this session record already exists
+            const existingRecordIndex = student.sessionRecords.findIndex(
+              record => record.sessionId === sessionId
+            );
+            
+            const sessionRecordData = {
+              sessionId: sessionId,
+              timeSpeaking: studentData.timeSpeaking || 0,
+              reasoningQuality: studentData.reasoningQuality || 0,
+              engagementLevel: studentData.engagementLevel || 0,
+              equityOfParticipation: studentData.equityOfParticipation || 0,
+              cognitiveDepth: studentData.cognitiveDepth || 0,
+              notes: studentData.notes || '',
+              date: session.metadata.date || new Date().toISOString()
+            };
+            
+            if (existingRecordIndex >= 0) {
+              // Update existing record
+              student.sessionRecords[existingRecordIndex] = sessionRecordData;
+            } else {
+              // Add new record
+              student.sessionRecords.push(sessionRecordData);
+            }
+            
+            // Update student averages
+            student.updateAverages();
+          }
+        }
+        
         course.updateCourseAverages();
         setTeacher(teacher); // Keep the Teacher instance
         dataStorage.saveTeacher(teacher);
@@ -165,8 +199,8 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>🧮 Classroom Discourse Tracker</h1>
-        <p>A privacy-preserving tool for observing student mathematical discourse</p>
+        <h1>Math Discourse Tracker</h1>
+        <p>Rockville High School</p>
       </header>
 
       <Navigation 

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Management Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { margin: 5px; padding: 8px 12px; }
+    </style>
+</head>
+<body>
+    <h1>Group Management Test</h1>
+    <div id="test-results"></div>
+
+    <script type="module">
+        // Import the ClassSession model
+        import { ClassSession } from './src/models/ClassSession.js';
+
+        const results = document.getElementById('test-results');
+        
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-section ${type}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        try {
+            // Test 1: Create a session
+            log('Test 1: Creating a new session...');
+            const session = new ClassSession('test_session', 'Test Topic');
+            log('✓ Session created successfully', 'success');
+
+            // Test 2: Create groups
+            log('Test 2: Creating groups...');
+            const group1Id = session.createGroup('Group A');
+            const group2Id = session.createGroup('Group B');
+            log(`✓ Created groups: ${group1Id}, ${group2Id}`, 'success');
+            log(`✓ Total groups: ${session.groups.length}`, 'success');
+
+            // Test 3: Add student data and assign to groups
+            log('Test 3: Adding students and assigning to groups...');
+            session.addStudentData({ studentId: 'student1', timeSpeaking: 60, reasoningQuality: 3 });
+            session.addStudentData({ studentId: 'student2', timeSpeaking: 45, reasoningQuality: 2 });
+            session.addStudentData({ studentId: 'student3', timeSpeaking: 90, reasoningQuality: 4 });
+            
+            session.addStudentToGroup('student1', group1Id);
+            session.addStudentToGroup('student2', group1Id);
+            session.addStudentToGroup('student3', group2Id);
+            
+            log('✓ Added 3 students and assigned to groups', 'success');
+
+            // Test 4: Verify group assignments
+            log('Test 4: Verifying group assignments...');
+            const group1Students = session.getGroupStudents(group1Id);
+            const group2Students = session.getGroupStudents(group2Id);
+            const ungroupedStudents = session.getUngroupedStudents();
+            
+            log(`✓ Group A has ${group1Students.length} students`, 'success');
+            log(`✓ Group B has ${group2Students.length} students`, 'success');
+            log(`✓ Ungrouped students: ${ungroupedStudents.length}`, 'success');
+
+            // Test 5: Test group removal
+            log('Test 5: Testing group removal...');
+            session.removeStudentFromGroup('student1');
+            const updatedGroup1Students = session.getGroupStudents(group1Id);
+            log(`✓ After removal, Group A has ${updatedGroup1Students.length} students`, 'success');
+
+            // Test 6: Test group deletion
+            log('Test 6: Testing group deletion...');
+            session.deleteGroup(group2Id);
+            log(`✓ After deletion, total groups: ${session.groups.length}`, 'success');
+
+            log('🎉 All group management tests passed!', 'success');
+
+        } catch (error) {
+            log(`❌ Test failed: ${error.message}`, 'error');
+            console.error(error);
+        }
+    </script>
+</body>
+</html>

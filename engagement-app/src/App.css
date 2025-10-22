@@ -1642,3 +1642,320 @@ body {
     font-size: 0.8rem;
   }
 }
+
+/* Group Management Styles */
+.group-management-section {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e9ecef;
+}
+
+.group-management-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.group-management-header h3 {
+  margin: 0;
+  color: #495057;
+}
+
+.groups-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.group-item {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 200px;
+}
+
+.group-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.group-name {
+  font-weight: 600;
+  color: #495057;
+}
+
+.group-count {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.group-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.group-assignment-section {
+  border-top: 1px solid #dee2e6;
+  padding-top: 1.5rem;
+}
+
+.group-assignment-section h4 {
+  margin-bottom: 1rem;
+  color: #495057;
+}
+
+.group-assignment-section h5 {
+  margin-bottom: 0.5rem;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.ungrouped-students,
+.grouped-students {
+  margin-bottom: 1.5rem;
+}
+
+.ungrouped-list,
+.grouped-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ungrouped-student,
+.grouped-student {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 200px;
+}
+
+.group-badge {
+  background: #e3f2fd;
+  color: #1976d2;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.assign-button {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.assign-button:hover {
+  background: #218838;
+}
+
+.group-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.remove-group-button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.125rem 0.25rem;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.remove-group-button:hover {
+  background: #c82333;
+}
+
+.group-button {
+  background: #17a2b8;
+  color: white;
+}
+
+.group-button:hover {
+  background: #138496;
+}
+
+.group-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.group-option {
+  width: 100%;
+}
+
+.group-select-button {
+  width: 100%;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  padding: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.group-select-button:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.no-groups-message {
+  text-align: center;
+  color: #6c757d;
+  font-style: italic;
+  padding: 2rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.empty-groups {
+  text-align: center;
+  color: #6c757d;
+  font-style: italic;
+  padding: 2rem;
+  background: white;
+  border-radius: 6px;
+  border: 1px dashed #dee2e6;
+}
+
+.no-ungrouped,
+.no-grouped {
+  text-align: center;
+  color: #6c757d;
+  font-style: italic;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+/* Role Assignment Styles */
+.role-assignment-modal {
+  max-width: 800px;
+  width: 90vw;
+}
+
+.role-description {
+  margin-bottom: 1.5rem;
+  color: #6c757d;
+  font-style: italic;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.role-option {
+  background: white;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.role-option:hover {
+  border-color: #007bff;
+  background: #f8f9fa;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.role-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.role-name {
+  font-weight: 600;
+  color: #495057;
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.role-desc {
+  color: #6c757d;
+  font-size: 0.9rem;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.quick-rating-note {
+  background: #e3f2fd;
+  border: 1px solid #bbdefb;
+  border-radius: 6px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.quick-rating-note p {
+  margin: 0;
+  color: #1976d2;
+  font-size: 0.9rem;
+}
+
+/* Responsive adjustments for group management */
+@media (max-width: 768px) {
+  .group-management-section {
+    padding: 1rem;
+  }
+  
+  .groups-list {
+    flex-direction: column;
+  }
+  
+  .group-item {
+    min-width: auto;
+  }
+  
+  .ungrouped-list,
+  .grouped-list {
+    flex-direction: column;
+  }
+  
+  .ungrouped-student,
+  .grouped-student {
+    min-width: auto;
+  }
+  
+  .role-options {
+    grid-template-columns: 1fr;
+  }
+  
+  .role-assignment-modal {
+    width: 95vw;
+  }
+}

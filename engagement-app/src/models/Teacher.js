@@ -113,9 +113,12 @@ export class Teacher {
       });
     });
 
-    // Import Course dynamically to avoid circular dependencies
-    const { Course } = require('./Course');
-    const headers = ['Course Name', ...Course.prototype.exportToCSV.call({}).headers];
+    // Define headers directly instead of trying to call method on empty object
+    const headers = [
+      'Course Name', 'Student ID', 'Student Name', 'Session ID', 'Date', 'Topic',
+      'Time Speaking (s)', 'Reasoning Quality', 'Engagement Level',
+      'Equity of Participation', 'Cognitive Depth', 'Notes'
+    ];
     return { headers, rows: allData };
   }
 

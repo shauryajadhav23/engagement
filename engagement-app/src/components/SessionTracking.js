@@ -167,8 +167,14 @@ const SessionTracking = ({
   const handleCreateGroup = (e) => {
     e.preventDefault();
     if (newGroupName.trim()) {
-      session.createGroup(newGroupName.trim());
-      onUpdateStudentData(course.courseId, session.sessionId, {});
+      const groupId = session.createGroup(newGroupName.trim());
+      // Force a re-render by updating session data
+      const sessionData = session.toJSON();
+      onUpdateStudentData(course.courseId, session.sessionId, {
+        ...sessionData,
+        groupCreated: true,
+        newGroupId: groupId
+      });
       setNewGroupName('');
       setShowCreateGroup(false);
     }
@@ -177,7 +183,13 @@ const SessionTracking = ({
   const handleDeleteGroup = (groupId) => {
     if (window.confirm('Are you sure you want to delete this group? Students will be removed from the group.')) {
       session.deleteGroup(groupId);
-      onUpdateStudentData(course.courseId, session.sessionId, {});
+      // Force a re-render by updating session data
+      const sessionData = session.toJSON();
+      onUpdateStudentData(course.courseId, session.sessionId, {
+        ...sessionData,
+        groupDeleted: true,
+        deletedGroupId: groupId
+      });
     }
   };
 
@@ -188,7 +200,14 @@ const SessionTracking = ({
   const handleGroupAssignment = (groupId) => {
     if (assigningToGroup) {
       session.addStudentToGroup(assigningToGroup, groupId);
-      onUpdateStudentData(course.courseId, session.sessionId, {});
+      // Force a re-render by updating session data
+      const sessionData = session.toJSON();
+      onUpdateStudentData(course.courseId, session.sessionId, {
+        ...sessionData,
+        studentAssignedToGroup: true,
+        assignedStudentId: assigningToGroup,
+        assignedGroupId: groupId
+      });
       setAssigningToGroup(null);
     }
   };
@@ -196,7 +215,13 @@ const SessionTracking = ({
   const handleRemoveFromGroup = (studentId) => {
     if (window.confirm('Remove this student from their current group?')) {
       session.removeStudentFromGroup(studentId);
-      onUpdateStudentData(course.courseId, session.sessionId, {});
+      // Force a re-render by updating session data
+      const sessionData = session.toJSON();
+      onUpdateStudentData(course.courseId, session.sessionId, {
+        ...sessionData,
+        studentRemovedFromGroup: true,
+        removedStudentId: studentId
+      });
     }
   };
 
@@ -216,7 +241,7 @@ const SessionTracking = ({
       updatedInstances[ratingInstanceIndex] = {
         ...updatedInstances[ratingInstanceIndex],
         reasoningQuality: quickRatingValue,
-        engagementLevel: quickRatingValue, // Using same rating for both for simplicity
+        engagementLevel: quickRatingValue,
         notes: `Rated: ${quickRatingValue}/4`
       };
       
@@ -224,14 +249,19 @@ const SessionTracking = ({
       const avgReasoning = updatedInstances.reduce((sum, inst) => sum + inst.reasoningQuality, 0) / updatedInstances.length;
       const avgEngagement = updatedInstances.reduce((sum, inst) => sum + inst.engagementLevel, 0) / updatedInstances.length;
       
+      // For quick rating, we'll use the same rating for all metrics to encourage teachers to use the detailed form
+      // But we'll preserve existing values if they were manually set
+      const currentEquity = existingData?.equityOfParticipation || 0;
+      const currentCognitive = existingData?.cognitiveDepth || 0;
+      
       onUpdateStudentData(course.courseId, session.sessionId, {
         studentId: quickRatingStudent.id,
         timeSpeaking: existingData?.timeSpeaking || 0,
         speakingInstances: updatedInstances,
         reasoningQuality: Math.round(avgReasoning * 10) / 10,
         engagementLevel: Math.round(avgEngagement * 10) / 10,
-        equityOfParticipation: existingData?.equityOfParticipation || 0,
-        cognitiveDepth: existingData?.cognitiveDepth || 0,
+        equityOfParticipation: currentEquity, // Preserve existing or keep 0
+        cognitiveDepth: currentCognitive, // Preserve existing or keep 0
         notes: existingData?.notes || ''
       });
       
@@ -499,6 +529,13 @@ const SessionTracking = ({
                 {studentData?.groupId && (
                   <div className="group-display">
                     <span className="group-badge">👥 {studentData.groupName}</span>
+                    <button
+                      className="remove-group-button"
+                      onClick={() => handleRemoveFromGroup(student.id)}
+                      title="Remove from group"
+                    >
+                      ✕
+                    </button>
                   </div>
                 )}
 
@@ -594,6 +631,15 @@ const SessionTracking = ({
                       >
                         🎭 Assign Role
                       </button>
+                      {!studentData?.groupId && (
+                        <button
+                          className="quick-button group-button"
+                          onClick={() => handleAssignToGroup(student.id)}
+                          title="Assign this student to a group"
+                        >
+                          👥 Assign to Group
+                        </button>
+                      )}
                     </div>
                     
                     <button
@@ -751,6 +797,10 @@ const SessionTracking = ({
               </div>
             </div>
 
+            <div className="quick-rating-note">
+              <p><strong>Note:</strong> This quick rating updates Reasoning and Engagement. Use "Edit Data" for detailed ratings of all metrics.</p>
+            </div>
+
             <div className="form-actions">
               <button 
                 type="button" 
@@ -785,7 +835,7 @@ const SessionTracking = ({
               >
                 <div className="role-icon">👥</div>
                 <div className="role-name">Facilitator</div>
-                <div className="role-desc">Leads discussion, keeps group on task</div>
+                <div className="role-desc">Guides discussion, ensures all voices are heard, keeps group focused</div>
               </button>
               
               <button
@@ -794,7 +844,7 @@ const SessionTracking = ({
               >
                 <div className="role-icon">📝</div>
                 <div className="role-name">Recorder</div>
-                <div className="role-desc">Records group's work and solutions</div>
+                <div className="role-desc">Documents group's mathematical thinking and solutions</div>
               </button>
               
               <button
@@ -803,25 +853,7 @@ const SessionTracking = ({
               >
                 <div className="role-icon">📢</div>
                 <div className="role-name">Reporter</div>
-                <div className="role-desc">Shares group's findings with class</div>
-              </button>
-              
-              <button
-                className="role-option"
-                onClick={() => handleRoleAssignment(assigningRole, 'Resource Manager')}
-              >
-                <div className="role-icon">🔧</div>
-                <div className="role-name">Resource Manager</div>
-                <div className="role-desc">Manages materials and tools</div>
-              </button>
-              
-              <button
-                className="role-option"
-                onClick={() => handleRoleAssignment(assigningRole, 'Timekeeper')}
-              >
-                <div className="role-icon">⏰</div>
-                <div className="role-name">Timekeeper</div>
-                <div className="role-desc">Monitors time and keeps group on schedule</div>
+                <div className="role-desc">Presents group's findings and explains reasoning to class</div>
               </button>
               
               <button
@@ -830,7 +862,52 @@ const SessionTracking = ({
               >
                 <div className="role-icon">❓</div>
                 <div className="role-name">Questioner</div>
-                <div className="role-desc">Asks clarifying questions and challenges thinking</div>
+                <div className="role-desc">Asks "Why?" and "How?" to deepen mathematical understanding</div>
+              </button>
+              
+              <button
+                className="role-option"
+                onClick={() => handleRoleAssignment(assigningRole, 'Checker')}
+              >
+                <div className="role-icon">✅</div>
+                <div className="role-name">Checker</div>
+                <div className="role-desc">Verifies solutions, checks for errors, ensures accuracy</div>
+              </button>
+              
+              <button
+                className="role-option"
+                onClick={() => handleRoleAssignment(assigningRole, 'Encourager')}
+              >
+                <div className="role-icon">🌟</div>
+                <div className="role-name">Encourager</div>
+                <div className="role-desc">Motivates peers, celebrates progress, builds confidence</div>
+              </button>
+              
+              <button
+                className="role-option"
+                onClick={() => handleRoleAssignment(assigningRole, 'Connector')}
+              >
+                <div className="role-icon">🔗</div>
+                <div className="role-name">Connector</div>
+                <div className="role-desc">Links ideas to previous learning and real-world examples</div>
+              </button>
+              
+              <button
+                className="role-option"
+                onClick={() => handleRoleAssignment(assigningRole, 'Timekeeper')}
+              >
+                <div className="role-icon">⏰</div>
+                <div className="role-name">Timekeeper</div>
+                <div className="role-desc">Monitors time, keeps group on schedule, manages pace</div>
+              </button>
+              
+              <button
+                className="role-option"
+                onClick={() => handleRoleAssignment(assigningRole, 'Materials Manager')}
+              >
+                <div className="role-icon">🔧</div>
+                <div className="role-name">Materials Manager</div>
+                <div className="role-desc">Organizes tools, calculators, manipulatives, and resources</div>
               </button>
             </div>
 
@@ -890,19 +967,23 @@ const SessionTracking = ({
         <div className="modal-overlay">
           <div className="modal">
             <h3>Assign Student to Group</h3>
-            <p>Select a group for this student:</p>
+            <p>Select a group for {course.getStudent(assigningToGroup)?.name || 'this student'}:</p>
             
             <div className="group-selection">
-              {session.groups && session.groups.map(group => (
-                <div key={group.id} className="group-option">
-                  <button 
-                    className="group-select-button"
-                    onClick={() => handleGroupAssignment(group.id)}
-                  >
-                    👥 {group.name} ({group.studentIds.length} students)
-                  </button>
-                </div>
-              ))}
+              {session.groups && session.groups.length > 0 ? (
+                session.groups.map(group => (
+                  <div key={group.id} className="group-option">
+                    <button 
+                      className="group-select-button"
+                      onClick={() => handleGroupAssignment(group.id)}
+                    >
+                      👥 {group.name} ({group.studentIds.length} students)
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="no-groups-message">No groups available. Create a group first.</p>
+              )}
             </div>
 
             <div className="form-actions">
